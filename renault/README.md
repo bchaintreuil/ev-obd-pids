@@ -56,7 +56,9 @@ of `01F0`, which is why the profile reads `01F0`.
   read so far holds the percentage of the dashboard, which is on another scale:
   on this car `229002` reads a few points too high near empty, a few points too
   low near full, and about the same in between. ABRP may then show a few percent
-  left when the dashboard is close to 0. The value is sent without a correction,
+  left when the dashboard is close to 0. When the dashboard first shows 100 %,
+  `229002` is still about 3 points lower; it reached 100 before the end of the
+  one slow AC charge logged. The value is sent without a correction,
   because the gap was measured on one car only and may change with the version,
   the age of the battery or the software. If another live data source sends the
   percentage of the dashboard, the value shown may move by a few percent from one
@@ -73,15 +75,18 @@ of `01F0`, which is why the profile reads `01F0`.
   total shown by the app of the manufacturer is not explained. In the only
   charge seen in ABRP with this field, still in progress, the energy added shown
   by the app did not seem to come from it.
-- `is_charging` was still at 1 in a static scan made with an AC charge at its
-  limit and the plug still in; this has not been followed in a log.
+- `is_charging` goes back to 0 when a slow AC charge ends, with the plug still
+  in (one full charge logged). It was still at 1 in an earlier static scan made
+  at the charge limit, with the ignition on and the car still drawing current
+  from the mains.
 - `is_parked` is an approximation: the car has no P position, so the profile
   reads the parking brake. It has once read 0 with the brake applied, while the
   car was asleep; it read 1 in the other logs taken with the car asleep.
 - `min` / `max` bounds follow the pack: 230 V is 2.50 V per cell and 420 V is
-  4.57 V per cell, wide on purpose because no full charge has been logged yet;
-  -400 A leaves room above a 100 kW DC charge and 600 A above
-  full motor power at a low state of charge.
+  4.57 V per cell, wide on purpose; -400 A leaves room above a 100 kW DC charge
+  and 600 A above full motor power at a low state of charge. The highest voltage
+  seen so far is about 396 V (4.30 V per cell), at the end of one slow AC charge
+  to 100 %; this is not a published limit.
 - `batt_temp_min` and `batt_temp_max` are not listed in the Telemetry API
   documentation but are offered by the app's PID editor, which displays them
   as a temperature range.
